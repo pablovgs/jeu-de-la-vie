@@ -51,6 +51,11 @@ Makefile
 install_manifest.txt
 compile_commands.json
 
+# Exécutables générés par Makefile
+main
+main-debug
+exec
+
 # Temporary files
 *.tmp
 *.log
@@ -66,3 +71,6 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Cache de l'éditeur
+.ccls-cache/
