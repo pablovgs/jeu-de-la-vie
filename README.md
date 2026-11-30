@@ -6,13 +6,9 @@ title: Jeu de la vie - diagramme de classes
 classDiagram
     direction TB
 
-    class Application {
+    class Jeu {
         -mode
         -cheminFichier
-        +executer()
-    }
-
-    class Jeu {
         -grille
         -regle
         -iteration
@@ -59,20 +55,9 @@ classDiagram
         -delai
     }
 
-    class LecteurFichier {
-        +lire()$ Grille
-    }
     class EcrivainFichier {
         +ecrire()
     }
-
-    class TestsUnitaires {
-        +verifierGrille()$ bool
-    }
-
-    Application ..> Jeu : crée
-    Application ..> LecteurFichier
-    LecteurFichier ..> Grille : crée
 
     Jeu *-- Grille
     Jeu *-- Regle
@@ -88,6 +73,4 @@ classDiagram
     IObservateur <|.. ModeConsole
     IObservateur <|.. ModeGraphique
     ModeConsole *-- EcrivainFichier
-
-    TestsUnitaires ..> Jeu
 ```

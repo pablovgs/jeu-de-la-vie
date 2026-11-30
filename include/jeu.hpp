@@ -28,7 +28,7 @@ vector<int> Jeu::getGridSize(){
     vector<int> gridSize;
 
     if (!fichier.is_open()){
-        cerr << "Erreure a l'ouverture du fichier" << endl;
+        cerr << "Erreur a l'ouverture du fichier" << endl;
         gridSize.push_back(-1);
     }else{
         int ligne, colone;
