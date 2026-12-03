@@ -1,0 +1,18 @@
+flowchart TD
+    Start([Start]) --> Welcome[Display welcome message]
+    Welcome --> AskFilepath[Ask for input file path]
+    AskFilepath --> CheckFile{Valid file?}
+    CheckFile -->|No| ErrorFile[Display file error]
+    ErrorFile --> AskFilepath
+    CheckFile -->|Yes| AskMode[Ask for display mode<br/>1: Console, 2: Graphic]
+
+    AskMode --> ValidateMode{Valid mode<br/>1 or 2?}
+    ValidateMode -->|No| ErrorMode[Display choice error]
+    ErrorMode --> AskMode
+    ValidateMode -->|Yes| CheckMode{Mode = 1<br/>Console?}
+
+    CheckMode -->|Yes| ModeConsole[Console Mode]
+    ModeConsole --> End([End])
+
+    CheckMode -->|No| ModeGraphic[Graphic Mode]
+    ModeGraphic --> End
