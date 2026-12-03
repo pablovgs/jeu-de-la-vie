@@ -12,7 +12,17 @@ flowchart TD
     ValidateMode -->|Yes| CheckMode{Mode = 1<br/>Console?}
 
     CheckMode -->|Yes| ModeConsole[Console Mode]
-    ModeConsole --> End([End])
+    ModeConsole --> AskIter[Ask for number of iterations]
+    AskIter --> CreateDir[Create output folder<br/>&lt;filename&gt;_out]
+    CreateDir --> InitGridC[Initialize grid and nextGrid]
+    InitGridC --> LoopConsole{i &lt; iterations AND<br/>grid still evolving?}
+    LoopConsole -->|Yes| ShowSave[Display grid and<br/>save to file]
+    ShowSave --> CalcC[Compute next<br/>generation]
+    CalcC --> SwapC[Swap grid and nextGrid]
+    SwapC --> IncrC[i++]
+    IncrC --> LoopConsole
+    LoopConsole -->|No| EndConsole[Display end of simulation]
+    EndConsole --> End([End])
 
     CheckMode -->|No| ModeGraphic[Graphic Mode]
     ModeGraphic --> End
