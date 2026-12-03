@@ -25,4 +25,20 @@ flowchart TD
     EndConsole --> End([End])
 
     CheckMode -->|No| ModeGraphic[Graphic Mode]
-    ModeGraphic --> End
+    ModeGraphic --> InitGridG[Initialize grid and nextGrid]
+    InitGridG --> CreateWindow[Create SFML window]
+    CreateWindow --> InitGUI[Initialize GUI]
+    InitGUI --> LoopWindow{Window open?}
+
+    LoopWindow -->|Yes| HandleEvents[Handle window events]
+    HandleEvents --> CheckDelay{Delay elapsed?}
+    CheckDelay -->|Yes| CalcAuto[Compute next generation]
+    CalcAuto --> SwapAuto[Swap grids]
+    SwapAuto --> UpdateAuto[Update display]
+    UpdateAuto --> ResetClock[Reset clock]
+    ResetClock --> Render
+    CheckDelay -->|No| Render[Render grid]
+    Render --> LoopWindow
+
+    LoopWindow -->|No| CloseWindow[Close window]
+    CloseWindow --> End
