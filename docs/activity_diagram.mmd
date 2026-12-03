@@ -1,10 +1,13 @@
+---
+title: Game of Life - Activity Diagram
+---
 flowchart TD
     Start([Start]) --> Welcome[Display welcome message]
     Welcome --> AskFilepath[Ask for input file path]
     AskFilepath --> CheckFile{Valid file?}
     CheckFile -->|No| ErrorFile[Display file error]
     ErrorFile --> AskFilepath
-    CheckFile -->|Yes| AskMode[Ask for display mode<br/>1: Console, 2: Graphic]
+    CheckFile -->|Yes| AskMode["Ask for display mode<br/>(1: Console, 2: Graphic)"]
 
     AskMode --> ValidateMode{Valid mode<br/>1 or 2?}
     ValidateMode -->|No| ErrorMode[Display choice error]
@@ -13,7 +16,7 @@ flowchart TD
 
     CheckMode -->|Yes| ModeConsole[Console Mode]
     ModeConsole --> AskIter[Ask for number of iterations]
-    AskIter --> CreateDir[Create output folder<br/>&lt;filename&gt;_out]
+    AskIter --> CreateDir["Create output folder<br/>(&lt;filename&gt;_out)"]
     CreateDir --> InitGridC[Initialize grid and nextGrid]
     InitGridC --> LoopConsole{i &lt; iterations AND<br/>grid still evolving?}
     LoopConsole -->|Yes| ShowSave[Display grid and<br/>save to file]
@@ -22,13 +25,13 @@ flowchart TD
     SwapC --> IncrC[i++]
     IncrC --> LoopConsole
     LoopConsole -->|No| EndConsole[Display end of simulation]
-    EndConsole --> End([End])
+    EndConsole ----> End([End])
 
     CheckMode -->|No| ModeGraphic[Graphic Mode]
     ModeGraphic --> InitGridG[Initialize grid and nextGrid]
     InitGridG --> CreateWindow[Create SFML window]
     CreateWindow --> InitGUI[Initialize GUI]
-    InitGUI --> ShowControls[Display controls]
+    InitGUI --> ShowControls["Display controls<br/>(pause, speed, manual step)"]
     ShowControls --> LoopWindow{Window open?}
 
     LoopWindow -->|Yes| HandleEvents[Handle keyboard and<br/>window events]
@@ -49,5 +52,5 @@ flowchart TD
     CheckPause -->|No| Render[Render grid]
     Render --> LoopWindow
 
-    LoopWindow -->|No| CloseWindow[Close window]
-    CloseWindow --> End
+    LoopWindow -->|No| CloseWindow[Close window and exit]
+    CloseWindow ----> End
