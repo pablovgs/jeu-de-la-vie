@@ -1,0 +1,120 @@
+---
+title: Game of Life - Class Diagram
+---
+classDiagram
+    direction TB
+
+    class Game {
+        - filePath : string
+        - mode : int
+        - maxIterations : int
+        - currentGrid : Grid
+        - nextGrid : Grid
+        - rule : Rule*
+        + Game()
+        + ~Game()
+        + run() void
+        + runConsole() void
+        + runGraphic() void
+    }
+
+    class Grid {
+        - rows : int
+        - cols : int
+        - cells : vector~vector~Cell~~
+        - rule : Rule*
+        + Grid(int rows, int cols, Rule* rule)
+        + getRows() int
+        + getCols() int
+        + getCell(int row, int col) Cell&
+        + setCellState(int row, int col, bool alive) void
+        + countAliveNeighbors(int row, int col) int
+        + computeNextGeneration(Grid& nextGrid) void
+        + isEqual(const Grid& other) bool
+    }
+
+    class Cell {
+        - state : CellState*
+        + Cell(bool alive)
+        + ~Cell()
+        + isAlive() bool
+        + setState(CellState* newState) void
+    }
+
+    class CellState {
+        <<abstract>>
+        + ~CellState()
+        + isAlive()* bool
+    }
+
+    class AliveState {
+        + isAlive() bool
+    }
+
+    class DeadState {
+        + isAlive() bool
+    }
+
+    class Rule {
+        <<abstract>>
+        + ~Rule()
+        + computeNextState(bool currentlyAlive, int aliveNeighbors)* bool
+    }
+
+    class ConwayRule {
+        + computeNextState(bool currentlyAlive, int aliveNeighbors) bool
+    }
+
+    class FileManager {
+        + loadGrid(const string& filePath, Rule* rule) Grid
+        + saveGrid(const Grid& grid, const string& outputDir, int iteration) void
+        + createOutputDirectory(const string& filePath) string
+    }
+
+    class Console {
+        - fileManager : FileManager
+        + displayGrid(const Grid& grid, int iteration) void
+        + displayAndSave(const Grid& grid, const string& outputDir, int iteration) void
+    }
+
+    class GUI {
+        - cellSize : int
+        - paused : bool
+        - delay : float
+        - stepRequested : bool
+        - window : RenderWindow&
+        + GUI(int cellSize, RenderWindow& window)
+        + handleEvents() void
+        + render(const Grid& grid) void
+        + togglePause() void
+        + setDelay(float newDelay) void
+        + isPaused() bool
+        + getDelay() float
+        + isStepRequested() bool
+        + clearStepFlag() void
+    }
+
+    class Tests {
+        + verifyGridAfterIterations(const string& inputPath, const string& expectedPath, int iterations) bool
+        + runAllTests() void
+    }
+
+    Game *-- Grid
+    Game o-- Rule
+    Game ..> FileManager
+    Game ..> Console
+    Game ..> GUI
+
+    Grid *-- Cell
+    Grid o-- Rule
+    Cell *-- CellState
+    CellState <|-- AliveState
+    CellState <|-- DeadState
+    Rule <|-- ConwayRule
+
+    Console *-- FileManager
+    FileManager ..> Grid
+    Console ..> Grid
+    GUI ..> Grid
+    Tests ..> Grid
+    Tests ..> FileManager
