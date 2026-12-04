@@ -54,6 +54,7 @@ compile_commands.json
 main
 main-debug
 exec
+gameoflife
 
 # Temporary files
 *.tmp
