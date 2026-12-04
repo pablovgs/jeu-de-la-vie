@@ -4,7 +4,7 @@
 
 class FileManager{
 public:
-    Grid loadGrid(std::string& filePath, Rule* rule);
-    std::string creatOutputDirectory(std::string& filePath);
-    void saveGrid(Grid& grid, std::string& outputDir, int iteration);
+    static Grid loadGrid(std::string& filePath, Rule* rule);
+    static std::string creatOutputDirectory(std::string& filePath);
+    static void saveGrid(Grid& grid, std::string& outputDir, int iteration);
 };
