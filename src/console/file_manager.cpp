@@ -3,37 +3,39 @@
 #include <stdexcept>
 #include <filesystem>
 
-Grid FileManager::loadGrid(std::string& filePath, Rule* rule){
+Grid FileManager::loadGrid(const std::string& filePath, Rule* rule) {
     std::ifstream in(filePath);
-    if (!in) throw std::runtime_error("Echec de l'ouverture de "+filePath); // throw coupe la fonction direct
+    if (!in) throw std::runtime_error("Failed to open file: " + filePath);
     int row, col;
-    if (!(in >> row >> col) || row <= 0 || col <= 0) 
-        throw std::runtime_error("Format d'entre invalide (ligne/colonne) de "+filePath);
+    if (!(in >> row >> col) || row <= 0 || col <= 0)
+        throw std::runtime_error("Invalid grid dimensions in file: " + filePath);
     Grid grid(row, col, rule);
-    for (int i=0; i<row; i++){
-        for (int j=0; j<col; j++){
+    for (int i = 0; i < row; i++) {
+        for (int j = 0; j < col; j++) {
             int v;
             if (!(in >> v) || (v != 0 && v != 1))
-                throw std::runtime_error("Valeur de cellule invalide dans "+filePath);
-            grid.setCellState(i,j, v==1);
+                throw std::runtime_error("Invalid cell value in file: " + filePath);
+            grid.setCellState(i, j, v == 1);
         }
     }
     return grid;
 }
 
-std::string FileManager::creatOutputDirectory(std::string& filePath){
+std::string FileManager::createOutputDirectory(const std::string& filePath) {
     std::filesystem::path p(filePath);
     std::filesystem::path out = p.parent_path() / (p.stem().string() + "_out");
     std::filesystem::create_directories(out);
     return out.string();
 }
 
-void FileManager::saveGrid(Grid& grid, std::string& outputDir, int iteration){
-    std::ofstream out(outputDir+"/iter_"+std::to_string(iteration)+".txt");
+void FileManager::saveGrid(const Grid& grid, const std::string& outputDir, int iteration) {
+    std::string outPath = outputDir + "/iter_" + std::to_string(iteration) + ".txt";
+    std::ofstream out(outPath);
+    if (!out) throw std::runtime_error("Failed to write file: " + outPath);
     out << grid.getRows() << " " << grid.getCols() << "\n";
-    for (int i=0; i<grid.getRows(); i++){
-        for (int j=0; j<grid.getCols(); j++){
-            out << (grid.getCell(i,j).isAlive() ? 1 : 0) << (j+1<grid.getCols() ? " ": ""); // (condition) ? (true) : (false)
+    for (int i = 0; i < grid.getRows(); i++) {
+        for (int j = 0; j < grid.getCols(); j++) {
+            out << (grid.getCell(i, j).isAlive() ? 1 : 0) << (j + 1 < grid.getCols() ? " " : "");
         }
         out << "\n";
     }

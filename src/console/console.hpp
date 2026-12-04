@@ -4,6 +4,6 @@
 
 class Console {
 public:
-    void displayGrid(Grid& grid, int iteration);
-    void displayAndSave(Grid& grid, std::string& outputDir, int iteration);
+    void displayGrid(const Grid& grid, int iteration);
+    void displayAndSave(const Grid& grid, const std::string& outputDir, int iteration);
 };
