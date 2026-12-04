@@ -8,7 +8,7 @@ Les diagrammes de conception sont stockés dans le dossier [`docs/`](docs/) :
 
 - [Diagramme de classes](docs/class_diagram.mmd)
 - [Diagramme d'activité](docs/activity_diagram.mmd)
-- Diagramme de séquence *(en cours — `docs/sequence_diagram.mmd`)*
+- [Diagramme de séquence](docs/sequence_diagram.mmd)
 
 ## Architecture prévue
 
