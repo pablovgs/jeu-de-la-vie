@@ -2,49 +2,40 @@
 title: Game of Life - Sequence Diagram
 ---
 sequenceDiagram
-    actor U as Utilisateur
+    actor U as User
     participant M as main
-    participant FL as FileLoader
+    participant FM as FileManager
     participant G as Game
-    participant Gr as Grid
-    participant C as Cell
-    participant S as CellState
-    participant R as Rule (ConwayRule)
-    participant V as Renderer (Console / SFML)
+    participant CG as currentGrid : Grid
+    participant NG as nextGrid : Grid
+    participant R as Rule
+    participant C as Console
+    participant GUI as GUI
 
-    U->>M: run ./jeu fichier.txt [mode] [n]
-    M->>FL: load("fichier.txt")
-    FL->>Gr: new Grid(lignes, colonnes)
-    loop pour chaque valeur 0/1 du fichier
-        FL->>C: new Cell(AliveState ou DeadState)
-        FL->>Gr: setCell(x, y, cell)
-    end
-    FL-->>M: grid
-    M->>G: new Game(grid, rule, renderer, maxIter)
-    M->>G: run()
+    U->>M: run ./gameoflife input.txt [mode] [n]
+    M->>FM: readGrid("input.txt")
+    FM-->>M: Grid
+    M->>G: Game(grid, rule, maxIterations)
+    M->>G: run(mode)
 
-    loop tant que iter < maxIter, la grille évolue et la fenêtre est ouverte
-        G->>Gr: computeNextGeneration(rule)
-        loop pour chaque cellule (x, y)
-            Gr->>Gr: countAliveNeighbours(x, y)
-            Gr->>C: getState()
-            C-->>Gr: state
-            Gr->>R: nextState(state, nbVoisins)
-            R->>S: isAlive()
-            S-->>R: true / false
-            R-->>Gr: AliveState ou DeadState
-            Gr->>C: setNextState(NewState)
+    loop while iteration < maxIterations and grid changes
+        loop for each cell (x, y)
+            G->>CG: countAliveNeighbors(x, y)
+            CG-->>G: n
+            G->>CG: getCell(x, y)
+            CG-->>G: cell
+            G->>R: computeNextState(cell, n)
+            R-->>G: newState
+            G->>NG: setCell(x, y, newState)
         end
-        Gr->>Gr: applyNextStates() (toutes les cellules basculent en même temps)
-        Gr-->>G: changed (true / false)
-        G->>V: render(grid, iter)
-        alt Mode console
-            V->>V: write fichier_out/iter_N.txt
-        else Mode graphique
-            V->>V: clear, draw des cellules vivantes, display
-            V->>V: pollEvent (fermeture, vitesse)
-            V->>V: sleep(délai réglable)
+        G->>G: isStable = (currentGrid == nextGrid)
+        G->>G: swap(currentGrid, nextGrid)
+        alt console mode
+            G->>C: display(currentGrid, iteration)
+            C->>FM: writeGrid("input_out/", iteration)
+        else GUI mode
+            G->>GUI: render(currentGrid)
+            GUI->>GUI: wait(delay)
         end
     end
-    G-->>M: fin (stable, ou maxIter atteint)
-    M-->>U: fin du programme
+    G-->>M: end of simulation
