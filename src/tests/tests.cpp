@@ -54,24 +54,24 @@ int Tests::runAllTests() {
         ++total;
         if (result) {
             ++passed;
-            std::cout << "[PASS] " << name << std::endl;
+            std::cout << "[OK]    " << name << std::endl;
         } else {
-            std::cout << "[FAIL] " << name << std::endl;
+            std::cout << "[ECHEC] " << name << std::endl;
         }
     };
 
-    report("ConwayRule transitions", testConwayRule());
-    report("Grid::countAliveNeighbors", testCountNeighbors());
-    report("Block stability (5 iterations)",
+    report("Transitions ConwayRule", testConwayRule());
+    report("Comptage des voisins (Grid::countAliveNeighbors)", testCountNeighbors());
+    report("Stabilite du bloc (5 iterations)",
            verifyGridAfterIterations("grids/block.txt", "grids/block.txt", 5));
-    report("Blinker oscillator (1 iteration)",
+    report("Oscillateur blinker (1 iteration)",
            verifyGridAfterIterations("grids/blinker.txt", "grids/blinker_iter1.txt", 1));
-    report("Blinker oscillator (2 iterations)",
+    report("Oscillateur blinker (2 iterations)",
            verifyGridAfterIterations("grids/blinker.txt", "grids/blinker.txt", 2));
-    report("Glider movement (4 iterations)",
+    report("Deplacement du planeur (4 iterations)",
            verifyGridAfterIterations("grids/glider.txt", "grids/glider_iter4.txt", 4));
 
-    std::cout << "\nResult: " << passed << "/" << total << " tests passed." << std::endl;
+    std::cout << "\nResultat : " << passed << "/" << total << " tests reussis." << std::endl;
     return (passed == total) ? 0 : 1;
 }
 

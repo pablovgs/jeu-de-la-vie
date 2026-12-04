@@ -9,12 +9,12 @@ GUI::GUI(int cellSize, sf::RenderWindow& window)
       window(window) {}
 
 void GUI::displayControls() const {
-    std::cout << "=== Controls ===" << std::endl;
-    std::cout << "  Space       : Pause / Resume" << std::endl;
-    std::cout << "  Up / +      : Faster" << std::endl;
-    std::cout << "  Down / -    : Slower" << std::endl;
-    std::cout << "  Right / N   : Next step (manual)" << std::endl;
-    std::cout << "  Escape      : Quit" << std::endl;
+    std::cout << "=== Controles ===" << std::endl;
+    std::cout << "  Espace      : Pause / Reprendre" << std::endl;
+    std::cout << "  Haut / +    : Accelerer" << std::endl;
+    std::cout << "  Bas / -     : Ralentir" << std::endl;
+    std::cout << "  Droite / N  : Generation suivante (manuel)" << std::endl;
+    std::cout << "  Echap       : Quitter" << std::endl;
 }
 
 void GUI::handleEvents() {
