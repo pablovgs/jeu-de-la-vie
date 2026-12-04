@@ -22,6 +22,18 @@ void GUI::handleEvents() {
     while (window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window.close();
+        } else if (event.type == sf::Event::KeyPressed) {
+            if (event.key.code == sf::Keyboard::Escape) {
+                window.close();
+            } else if (event.key.code == sf::Keyboard::Space) {
+                togglePause();
+            } else if (event.key.code == sf::Keyboard::Up || event.key.code == sf::Keyboard::Add) {
+                setDelay(delay - 0.05f);
+            } else if (event.key.code == sf::Keyboard::Down || event.key.code == sf::Keyboard::Subtract) {
+                setDelay(delay + 0.05f);
+            } else if (event.key.code == sf::Keyboard::Right || event.key.code == sf::Keyboard::N) {
+                stepRequested = true;
+            }
         }
     }
 }
