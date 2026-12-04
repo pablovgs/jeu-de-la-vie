@@ -3,6 +3,7 @@
 #include "console/console.hpp"
 #include "gui/gui.hpp"
 #include <SFML/Graphics.hpp>
+#include <algorithm>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -15,14 +16,14 @@ void Game::askFile(int argc, char* argv[]) {
     if (argc > 1) filePath = argv[1];
     while (true) {
         if (filePath.empty()) {
-            std::cout << "Input file path: ";
+            std::cout << "Chemin du fichier d'entree : ";
             std::getline(std::cin, filePath);
         }
         try {
             currentGrid = FileManager::loadGrid(filePath, &rule);
             return;
         } catch (const std::exception& e) {
-            std::cerr << "Error: " << e.what() << "\n";
+            std::cerr << "Erreur : " << e.what() << "\n";
             filePath.clear();
         }
     }
@@ -31,7 +32,7 @@ void Game::askFile(int argc, char* argv[]) {
 int Game::askMode() const {
     int mode = 0;
     while (mode != 1 && mode != 2) {
-        std::cout << "Mode (1 = Console, 2 = Graphic): ";
+        std::cout << "Mode d'affichage (1 = Console, 2 = Graphique) : ";
         if (!(std::cin >> mode)) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -41,7 +42,7 @@ int Game::askMode() const {
 }
 
 void Game::run() {
-    std::cout << "=== Game of Life ===\n";
+    std::cout << "=== Jeu de la Vie ===\n";
     if (askMode() == 1) runConsole();
     else runGraphic();
 }
@@ -49,7 +50,7 @@ void Game::run() {
 void Game::runConsole() {
     int maxIterations = 0;
     while (maxIterations <= 0) {
-        std::cout << "Max iterations: ";
+        std::cout << "Nombre d'iterations max : ";
         if (!(std::cin >> maxIterations)) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -63,19 +64,21 @@ void Game::runConsole() {
     for (int i = 1; i <= maxIterations; ++i) {
         currentGrid.computeNextGeneration(nextGrid);
         if (currentGrid.isEqual(nextGrid)) {
-            std::cout << "Stable grid after " << i - 1 << " iterations.\n";
+            std::cout << "Grille stable apres " << i - 1 << " iterations.\n";
             break;
         }
         std::swap(currentGrid, nextGrid);
         console.displayAndSave(currentGrid, outDir, i);
     }
+    std::cout << "Fin de la simulation. Resultats sauvegardes dans : " << outDir << "\n";
 }
 
 void Game::runGraphic() {
-    const int cellSize = 10;
+    int maxDim = std::max(currentGrid.getRows(), currentGrid.getCols());
+    int cellSize = (maxDim <= 20) ? 30 : (maxDim <= 50 ? 15 : 10);
     sf::RenderWindow window(sf::VideoMode(currentGrid.getCols() * cellSize,
                                           currentGrid.getRows() * cellSize),
-                            "Game of Life");
+                            "Jeu de la Vie");
     GUI gui(cellSize, window);
     gui.displayControls();
     Grid nextGrid = currentGrid;

@@ -55,6 +55,8 @@ main
 main-debug
 exec
 gameoflife
+run_tests
+*_out/
 
 # Temporary files
 *.tmp
