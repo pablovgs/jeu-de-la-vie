@@ -12,7 +12,7 @@ sequenceDiagram
     participant R as Rule (ConwayRule)
     participant V as Renderer (Console / SFML)
 
-    U->>M: lance ./jeu fichier.txt [mode] [n]
+    U->>M: run ./jeu fichier.txt [mode] [n]
     M->>FL: load("fichier.txt")
     FL->>Gr: new Grid(lignes, colonnes)
     loop pour chaque valeur 0/1 du fichier
@@ -33,13 +33,13 @@ sequenceDiagram
             R->>S: isAlive()
             S-->>R: true / false
             R-->>Gr: AliveState ou DeadState
-            Gr->>C: setNextState(nouvelEtat)
+            Gr->>C: setNextState(NewState)
         end
         Gr->>Gr: applyNextStates() (toutes les cellules basculent en même temps)
         Gr-->>G: changed (true / false)
         G->>V: render(grid, iter)
         alt Mode console
-            V->>V: écrit fichier_out/iter_N.txt
+            V->>V: write fichier_out/iter_N.txt
         else Mode graphique
             V->>V: clear, draw des cellules vivantes, display
             V->>V: pollEvent (fermeture, vitesse)
