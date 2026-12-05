@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 Game::Game(int argc, char* argv[]) : currentGrid(1, 1, &rule) {
+    std::cout << "=== Jeu de la Vie ===\n";
     askFile(argc, argv);
 }
 
@@ -42,7 +43,6 @@ int Game::askMode() const {
 }
 
 void Game::run() {
-    std::cout << "=== Jeu de la Vie ===\n";
     if (askMode() == 1) runConsole();
     else runGraphic();
 }

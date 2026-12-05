@@ -5,17 +5,15 @@ classDiagram
     direction TB
 
     class Game {
-        - filePath : string
-        - mode : int
-        - maxIterations : int
+        - rule : ConwayRule
         - currentGrid : Grid
-        - nextGrid : Grid
-        - rule : Rule*
-        + Game()
-        + ~Game()
+        - filePath : string
+        + Game(int argc, char* argv[])
         + run() void
-        + runConsole() void
-        + runGraphic() void
+        - askFile(int argc, char* argv[]) void
+        - askMode() int
+        - runConsole() void
+        - runGraphic() void
     }
 
     class Grid {
@@ -45,6 +43,7 @@ classDiagram
         <<abstract>>
         + ~CellState()
         + isAlive()* bool
+        + clone()* CellState*
     }
 
     class AliveState {
@@ -66,9 +65,9 @@ classDiagram
     }
 
     class FileManager {
-        + loadGrid(const string& filePath, Rule* rule) Grid
-        + saveGrid(const Grid& grid, const string& outputDir, int iteration) void
-        + createOutputDirectory(const string& filePath) string
+        + loadGrid(const string& filePath, Rule* rule)$ Grid
+        + saveGrid(const Grid& grid, const string& outputDir, int iteration)$ void
+        + createOutputDirectory(const string& filePath)$ string
     }
 
     class Console {
@@ -84,6 +83,7 @@ classDiagram
         - stepRequested : bool
         - window : RenderWindow&
         + GUI(int cellSize, RenderWindow& window)
+        + displayControls() void
         + handleEvents() void
         + render(const Grid& grid) void
         + togglePause() void
