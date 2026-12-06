@@ -1,8 +1,8 @@
 # Jeu de la Vie — Projet POO (C++ / SFML)
 
-Implémentation orientée objet en C++ du **Jeu de la Vie** de John Conway (1970), réalisée en binôme dans le cadre du projet de Programmation Orientée Objet (CESI — CPI2).
+Implémentation orientée objet en C++ du **Jeu de la Vie** de John Conway (1970), réalisée en binôme dans le cadre du projet de Programmation Orientée Objet.
 
-Le programme propose un **mode console** (affichage terminal + export de chaque génération dans un dossier dédié) et un **mode graphique interactif** via **SFML**, avec support en bonus de la **grille torique**.
+Le programme propose un **mode console** (affichage terminal + export de chaque génération dans un dossier dédié) et un **mode graphique interactif** via la librairie **SFML**, avec support en bonus de la **grille torique**.
 
 ---
 
@@ -12,7 +12,7 @@ Le programme propose un **mode console** (affichage terminal + export de chaque 
 - **Double grille (`currentGrid` / `nextGrid`)** : mise à jour simultanée de toutes les cellules et détection automatique de la stabilisation.
 - **Mode Console** : exécution sur `N` itérations (ou arrêt anticipé si la grille est stable) avec sauvegarde de chaque état dans `<nom_du_fichier>_out/iter_N.txt`.
 - **Mode Graphique (SFML)** : fenêtre dimensionnée dynamiquement selon la taille de la grille, pause, contrôle de la vitesse et avance pas-à-pas au clavier.
-- **Extension bonus — Grille torique (`--toric`)** : les bords opposés de la grille sont reliés (haut ↔ bas, gauche ↔ droite).
+- **Extension bonus - Grille torique (`--toric`)** : les bords opposés de la grille sont reliés (haut ↔ bas, gauche ↔ droite).
 - **Tests unitaires automatisés** : 8 tests vérifiant les règles, le voisinage (standard et torique), la stabilité et l'évolution de motifs classiques.
 
 ---
@@ -52,7 +52,7 @@ Le programme propose un **mode console** (affichage terminal + export de chaque 
 
 ---
 
-## Architecture POO & Conception UML
+## Architecture POO et Conception UML
 
 Les diagrammes de conception sont disponibles dans [`docs/`](docs/) :
 
