@@ -8,6 +8,7 @@ classDiagram
         - rule : ConwayRule
         - currentGrid : Grid
         - filePath : string
+        - toric : bool
         + Game(int argc, char* argv[])
         + run() void
         - askFile(int argc, char* argv[]) void
@@ -21,9 +22,12 @@ classDiagram
         - cols : int
         - cells : vector~vector~Cell~~
         - rule : Rule*
-        + Grid(int rows, int cols, Rule* rule)
+        - toric : bool
+        + Grid(int rows, int cols, Rule* rule, bool toric)
         + getRows() int
         + getCols() int
+        + isToric() bool
+        + setToric(bool value) void
         + getCell(int row, int col) Cell&
         + setCellState(int row, int col, bool alive) void
         + countAliveNeighbors(int row, int col) int
@@ -95,8 +99,11 @@ classDiagram
     }
 
     class Tests {
-        + verifyGridAfterIterations(const string& inputPath, const string& expectedPath, int iterations) bool
-        + runAllTests() void
+        + verifyGridAfterIterations(const string& inputPath, const string& expectedPath, int iterations, bool toric)$ bool
+        + testConwayRule()$ bool
+        + testCountNeighbors()$ bool
+        + testCountNeighborsToric()$ bool
+        + runAllTests()$ int
     }
 
     Game *-- Grid
