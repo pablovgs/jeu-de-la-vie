@@ -1,10 +1,11 @@
 #include "core/grid.hpp"
 
-Grid::Grid(int rows, int cols, Rule* rule)
+Grid::Grid(int rows, int cols, Rule* rule, bool toric)
     : rows(rows),
       cols(cols),
       cells(rows, std::vector<Cell>(cols, Cell(false))),
-      rule(rule) {}
+      rule(rule),
+      toric(toric) {}
 
 int Grid::getRows() const {
     return rows;
@@ -20,6 +21,14 @@ Rule* Grid::getRule() const {
 
 void Grid::setRule(Rule* newRule) {
     rule = newRule;
+}
+
+bool Grid::isToric() const {
+    return toric;
+}
+
+void Grid::setToric(bool value) {
+    toric = value;
 }
 
 Cell& Grid::getCell(int row, int col) {
@@ -49,10 +58,14 @@ int Grid::countAliveNeighbors(int row, int col) const {
             }
             int nr = row + dr;
             int nc = col + dc;
-            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-                if (cells[nr][nc].isAlive()) {
-                    ++count;
-                }
+            if (toric) {
+                nr = (nr % rows + rows) % rows;
+                nc = (nc % cols + cols) % cols;
+            } else if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                continue;
+            }
+            if (cells[nr][nc].isAlive()) {
+                ++count;
             }
         }
     }
