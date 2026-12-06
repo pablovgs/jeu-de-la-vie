@@ -1,83 +1,161 @@
-# Jeu de la Vie (POO - C++)
+# Jeu de la Vie — Projet POO (C++ / SFML)
 
-Implémentation orientée objet en C++17 du **Jeu de la Vie** de John Conway, avec mode console (sauvegarde dans `<nom_du_fichier>_out/`) et mode graphique interactif (SFML).
+Implémentation orientée objet en C++ du **Jeu de la Vie** de John Conway (1970), réalisée en binôme dans le cadre du projet de Programmation Orientée Objet (CESI — CPI2).
 
-## Diagrammes UML
+Le programme propose un **mode console** (affichage terminal + export de chaque génération dans un dossier dédié) et un **mode graphique interactif** via **SFML**, avec support en bonus de la **grille torique**.
 
-Les diagrammes de conception sont stockés dans le dossier [`docs/`](docs/) :
+---
 
-- [Diagramme de classes](docs/class_diagram.mmd)
-- [Diagramme d'activité](docs/activity_diagram.mmd)
-- [Diagramme de séquence](docs/sequence_diagram.mmd)
+## Fonctionnalités
+
+- **Règles standard de Conway** : naissance (3 voisines), survie (2 ou 3 voisines), mort par isolement (< 2) ou surpopulation (> 3).
+- **Double grille (`currentGrid` / `nextGrid`)** : mise à jour simultanée de toutes les cellules et détection automatique de la stabilisation.
+- **Mode Console** : exécution sur `N` itérations (ou arrêt anticipé si la grille est stable) avec sauvegarde de chaque état dans `<nom_du_fichier>_out/iter_N.txt`.
+- **Mode Graphique (SFML)** : fenêtre dimensionnée dynamiquement selon la taille de la grille, pause, contrôle de la vitesse et avance pas-à-pas au clavier.
+- **Extension bonus — Grille torique (`--toric`)** : les bords opposés de la grille sont reliés (haut ↔ bas, gauche ↔ droite).
+- **Tests unitaires automatisés** : 8 tests vérifiant les règles, le voisinage (standard et torique), la stabilité et l'évolution de motifs classiques.
+
+---
 
 ## Structure du projet
 
 ```text
 .
-├── docs/               # Diagrammes UML (Mermaid)
-├── grids/              # Grilles d'entrée et grilles de référence pour les tests
+├── docs/                           # Diagrammes UML (Mermaid)
+│   ├── class_diagram.mmd           # Diagramme de classes
+│   ├── activity_diagram.mmd        # Diagramme d'activité
+│   └── sequence_diagram.mmd        # Diagramme de séquence
+├── grids/                          # Grilles d'entrée et de référence pour les tests
+│   ├── block.txt                   # Motif stable (2×2)
+│   ├── blinker.txt                 # Oscillateur période 2 (état initial)
+│   ├── blinker_iter1.txt           # Oscillateur après 1 itération
+│   ├── glider.txt                  # Planeur (état initial)
+│   └── glider_iter4.txt            # Planeur après 4 itérations
 ├── src/
-│   ├── core/           # Cœur métier (CellState, Cell, Rule, ConwayRule, Grid, Game)
-│   ├── console/        # Gestion des fichiers (FileManager) et affichage console (Console)
-│   ├── gui/            # Interface graphique SFML (GUI)
-│   └── tests/          # Tests unitaires (Tests)
-├── main.cpp            # Point d'entrée
-└── Makefile            # Compilation du jeu et des tests
+│   ├── core/                       # Cœur métier (découplé de tout affichage)
+│   │   ├── cell_state.hpp / .cpp   # Hiérarchie CellState (AliveState, DeadState)
+│   │   ├── cell.hpp / .cpp         # Classe Cell (polymorphisme + Règle des Trois)
+│   │   ├── rule.hpp                # Classe abstraite Rule (Strategy Pattern)
+│   │   ├── conway_rule.hpp / .cpp  # Implémentation des règles de Conway
+│   │   ├── grid.hpp / .cpp         # Grille 2D (std::vector), mode standard & torique
+│   │   └── game.hpp / .cpp         # Orchestration (saisie, boucles console & SFML)
+│   ├── console/                    # Entrées / sorties texte et fichiers
+│   │   ├── file_manager.hpp / .cpp # Lecture/validation .txt, création _out/, sauvegarde
+│   │   └── console.hpp / .cpp      # Affichage terminal + délégation sauvegarde
+│   ├── gui/                        # Interface graphique SFML
+│   │   └── gui.hpp / .cpp          # Rendu fenêtre et gestion clavier non-bloquante
+│   └── tests/                      # Suite de tests unitaires
+│       └── tests.hpp / .cpp        # Tests paramétrés (grille attendue + N itérations)
+├── main.cpp                        # Point d'entrée (délègue à Game)
+└── Makefile                        # Automatisation de la compilation et des tests
 ```
 
-## Architecture
+---
 
-- **Cœur métier (`src/core/`)** : logique du jeu découplée de l'affichage, grille stockée via `std::vector<std::vector<Cell>>`, polymorphisme sur `CellState` (`AliveState` / `DeadState`) et `Rule` (`ConwayRule`).
-- **Mode Console (`src/console/`)** : chargement de la grille depuis un fichier texte, affichage dans le terminal et écriture de chaque itération dans `<nom_du_fichier>_out/iter_N.txt`. La simulation s'arrête automatiquement si la grille devient stable ou si le nombre maximal d'itérations est atteint.
-- **Mode Graphique (`src/gui/`)** : affichage SFML interactif avec pause, réglage de la vitesse et avance pas-à-pas.
-- **Tests unitaires (`src/tests/`)** : vérification des règles de Conway, du comptage des voisins et de l'état de la grille après `n` itérations (`block`, `blinker`, `glider`).
+## Architecture POO & Conception UML
+
+Les diagrammes de conception sont disponibles dans [`docs/`](docs/) :
+
+- [Diagramme de classes](docs/class_diagram.mmd)
+- [Diagramme d'activité](docs/activity_diagram.mmd)
+- [Diagramme de séquence](docs/sequence_diagram.mmd)
+
+### Choix de conception clés (SOLID)
+- **Séparation des responsabilités** : le cœur métier (`src/core/`) ne dépend ni de la console ni de SFML. La cible `make test` compile d'ailleurs les tests sans lier SFML.
+- **Polymorphisme d'héritage** :
+  - `CellState` (classe abstraite) → `AliveState` / `DeadState`, avec `clone()` et destructeur virtuel pour garantir une gestion mémoire sûre dans `std::vector<std::vector<Cell>>`.
+  - `Rule` (classe abstraite) → `ConwayRule`, permettant d'ajouter de nouvelles règles sans modifier `Grid`.
+- **Robustesse** : vérification stricte des fichiers d'entrée (dimensions > 0, valeurs `0`/`1`, gestion par exceptions `try/catch`) et sécurisation des saisies clavier (`std::cin`).
+
+---
 
 ## Prérequis
 
-- Compilateur C++17 (`g++`)
+- Compilateur C++ (`g++` avec support `std::filesystem`)
+- `make`
 - Bibliothèque **SFML** :
   ```bash
-  sudo apt-get install libsfml-dev
+  sudo apt-get update && sudo apt-get install libsfml-dev
   ```
+
+---
 
 ## Compilation et exécution
 
-### Lancer le jeu
+### 1. Compiler le jeu
 ```bash
 make
+```
+Compile sans aucun warning (`-Wall -Wextra`) et génère l'exécutable `./gameoflife`.
+
+### 2. Lancer le jeu
+
+**Lancement interactif (le programme demande le fichier et le mode) :**
+```bash
 ./gameoflife
 ```
-Vous pouvez aussi passer directement le chemin du fichier en argument :
+
+**Lancement direct avec un fichier de grille :**
 ```bash
 ./gameoflife grids/glider.txt
 ```
 
-### Contrôles en mode graphique (SFML)
-- `Espace` : Pause / Reprendre
-- `Haut` ou `+` : Accélérer la simulation
-- `Bas` ou `-` : Ralentir la simulation
-- `Droite` ou `N` : Avancer d'une génération manuellement
-- `Échap` : Quitter
+**Activer la grille torique (bonus) :**
+```bash
+./gameoflife grids/glider.txt --toric
+```
+> En mode torique, un planeur qui sort par un bord réapparaît immédiatement par le bord opposé (et retrouve sa position initiale au bout de 24 itérations sur `grids/glider.txt`).
 
-### Lancer les tests unitaires
+### 3. Contrôles en mode graphique (SFML)
+
+| Touche | Action |
+| :--- | :--- |
+| `Espace` | Pause / Reprendre la simulation |
+| `Flèche Haut` ou `+` | Accélérer (réduire le délai, min. `0,02 s`) |
+| `Flèche Bas` ou `-` | Ralentir (augmenter le délai, max. `2,0 s`) |
+| `Flèche Droite` ou `N` | Avancer manuellement d'une génération |
+| `Échap` | Fermer la fenêtre et quitter |
+
+### 4. Lancer les tests unitaires
 ```bash
 make test
 ```
+Exécute **8 tests unitaires** (sans dépendance SFML) :
+1. Transitions `ConwayRule` (naissance, survie, isolement, surpopulation)
+2. Comptage des voisins en mode standard (`Grid::countAliveNeighbors`)
+3. Comptage des voisins en mode torique (`Grid::countAliveNeighbors` avec bords reliés)
+4. Stabilité du bloc (`grids/block.txt` après 5 itérations)
+5. Oscillateur *blinker* après 1 itération (`grids/blinker.txt` → `grids/blinker_iter1.txt`)
+6. Oscillateur *blinker* après 2 itérations (`grids/blinker.txt` → `grids/blinker.txt`)
+7. Déplacement du planeur après 4 itérations (`grids/glider.txt` → `grids/glider_iter4.txt`)
+8. Boucle complète du planeur en mode torique (`grids/glider.txt` → retour identique après 24 itérations)
 
-### Nettoyer les exécutables
+### 5. Nettoyer les fichiers compilés
 ```bash
 make clean
 ```
 
+---
+
 ## Format des fichiers de grille
 
-Première ligne : `lignes colonnes`, suivie de la matrice de `0` (morte) et `1` (vivante) :
+Première ligne : `lignes colonnes`, suivie de la matrice de `0` (cellule morte) et `1` (cellule vivante) :
 
 ```text
-5 5
-0 0 0 0 0
-0 0 1 0 0
-0 0 1 0 0
-0 0 1 0 0
-0 0 0 0 0
+6 6
+0 1 0 0 0 0
+0 0 1 0 0 0
+1 1 1 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
+0 0 0 0 0 0
 ```
+
+En mode console, chaque itération `i` est enregistrée au même format dans `<nom_du_fichier>_out/iter_i.txt`.
+
+---
+
+## Auteurs
+
+- **Pablo Villegas-Alvarez** (`pablovgs`)
+- **Amaury** (`Am0L0`)
