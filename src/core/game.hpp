@@ -12,6 +12,7 @@ private:
     ConwayRule rule;
     Grid currentGrid;
     std::string filePath;
+    bool toric = false;
 
     void askFile(int argc, char* argv[]);
     int askMode() const;

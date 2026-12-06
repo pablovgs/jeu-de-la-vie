@@ -14,7 +14,15 @@ Game::Game(int argc, char* argv[]) : currentGrid(1, 1, &rule) {
 }
 
 void Game::askFile(int argc, char* argv[]) {
-    if (argc > 1) filePath = argv[1];
+    for (int i=0; i < argc; i++){
+        std::string arg = argv[i];
+        if (arg == "--toric") {
+            toric = true;
+        } else {
+            filePath = arg;
+        }
+    }
+
     while (true) {
         if (filePath.empty()) {
             std::cout << "Chemin du fichier d'entree : ";
@@ -22,6 +30,8 @@ void Game::askFile(int argc, char* argv[]) {
         }
         try {
             currentGrid = FileManager::loadGrid(filePath, &rule);
+            currentGrid.setToric(toric);
+            if (toric) std::cout << "Mode toric active.\n";
             return;
         } catch (const std::exception& e) {
             std::cerr << "Erreur : " << e.what() << "\n";
