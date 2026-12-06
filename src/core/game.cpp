@@ -14,7 +14,7 @@ Game::Game(int argc, char* argv[]) : currentGrid(1, 1, &rule) {
 }
 
 void Game::askFile(int argc, char* argv[]) {
-    for (int i=0; i < argc; i++){
+    for (int i = 1; i < argc; i++) {
         std::string arg = argv[i];
         if (arg == "--toric") {
             toric = true;
@@ -31,7 +31,7 @@ void Game::askFile(int argc, char* argv[]) {
         try {
             currentGrid = FileManager::loadGrid(filePath, &rule);
             currentGrid.setToric(toric);
-            if (toric) std::cout << "Mode toric active.\n";
+            if (toric) std::cout << "Mode torique active.\n";
             return;
         } catch (const std::exception& e) {
             std::cerr << "Erreur : " << e.what() << "\n";
